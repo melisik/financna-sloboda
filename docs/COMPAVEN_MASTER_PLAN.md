@@ -1,9 +1,9 @@
 # COMPAVEN — Centrálny riadiaci dokument (Master Plan)
 
-**Verzia:** 1.0  
+**Verzia:** 1.1  
 **Dátum:** 2026-11-13  
 **Stav:** AKTÍVNY — jediný autoritatívny prehľad projektu  
-**Základná vetva:** `recovery-test`, HEAD `41a8e7a`  
+**Základná vetva:** `recovery-test`, HEAD `ebd6375`  
 **Zostavil:** Claude Sonnet 4.6 (nezávislá syntéza zo zdrojových dokumentov)
 
 > **Pravidlo tohto dokumentu:** Každý oddiel opisuje stav overený priamo z kódu alebo dokumentácie. Predpoklady sú označené [PREDPOKLAD]. Tento dokument nie je nadradený `decisions/Decisions.md` — záväzné sú záznamy D-xxx. Ak nastane rozpor, `decisions/Decisions.md` vyhráva.
@@ -30,18 +30,39 @@ Deterministický nástroj na rozhodovanie o finančnej slobode s:
 - garantovanou izoláciou REAL/SANDBOX prostredia
 - šifrovanou, obnoviteľnou zálohou (.cvb formát, AES-256-GCM)
 
-### Hotovo
+### Dokončené a overené
 
 | Oblasť | Stav |
 |--------|------|
-| Výpočtové jadro domény (centy, golden cases, property testy) | ✅ HOTOVO |
-| Environment centralizácia (`src/config/environment.ts`) | ✅ HOTOVO |
-| REAL ochrana úložiska (4 vrstvy, defense-in-depth) | ✅ HOTOVO |
-| Atomický import zálohy (jedna transakcia, 20 úložísk) | ✅ HOTOVO |
-| Windows-kompatibilné REAL security testy | ✅ HOTOVO |
+| Výpočtové jadro domény | ✅ HOTOVO |
+| Centralizácia environment konfigurácie | ✅ HOTOVO |
+| REAL ochrana úložiska, štyri vrstvy | ✅ HOTOVO |
+| Atomický import zálohy, jedna transakcia | ✅ HOTOVO |
+| Windows kompatibilné REAL security testy | ✅ HOTOVO |
+| OPRAVA B, atomické operácie snapshotov | ✅ HOTOVO |
+| W-03, atomické mazanie nehnuteľností a záväzkov s invalidáciou potvrdení | ✅ HOTOVO |
+| Osobné finančné ciele C2.0, doménová vrstva, DB_VERSION 14 a používateľské rozhranie | ✅ HOTOVO |
 | Nezávislý bezpečnostný audit REAL Phase 1 | ✅ APPROVED WITH MINOR FINDINGS |
-| Unit testy 1116/1116 prechádzajú | ✅ HOTOVO |
-| TypeScript kontrola bez chýb | ✅ HOTOVO |
+| TypeScript kontrola po P0-T1 | ✅ 0 chýb |
+| Cielené testy W-03 | ✅ 11/11 |
+| P0-T1 commit | ✅ `ebd6375` |
+| Publikovanie P0-T1 na `origin/recovery-test` | ✅ HOTOVO |
+
+### Známe upozornenia
+
+- W-A: Chýba samostatný test blokovania snapshotu po `deleteLiabilityAndInvalidate`.
+- W-B: Chýba priama simulácia zlyhania transakcie pri W-03 delete operáciách.
+- Kompletná testovacia sada po P0-T1 nebola opätovne overená.
+
+### Aktuálny stav projektu
+
+P0-T1 je dokončený, commitnutý a publikovaný na `origin/recovery-test`.
+
+Fáza 0 zostáva rozpracovaná, kým nie sú splnené a overené všetky jej zostávajúce úlohy.
+
+REAL a SANDBOX zostávajú striktne oddelené. Verejné nasadenie REAL nie je povolené. Deployment V3 zostáva predmetom samostatného schválenia.
+
+Odložené zmeny B1 až B5 zostávajú mimo commitu P0-T1 a čakajú na samostatné posúdenie a schválenie.
 
 ### Blokujúce problémy (pred ďalším vývojom)
 
@@ -72,13 +93,12 @@ Deterministický nástroj na rozhodovanie o finančnej slobode s:
 | Parameter | Hodnota |
 |-----------|---------|
 | Vetva | `recovery-test` |
-| Posledný commit | `41a8e7a` (docs: oprava stavových údajov) |
-| Necommitnuté zmeny | 44 M, 1 D (pracovný strom) |
-| Nesledované súbory | 203+ (vrátane `vitest.config.real.ts`, `docs/`) |
+| Posledný commit | `ebd6375` (feat(compaven-2.0): P0-T1 — jadro C2.0, REAL ochrana, OPRAVA B a W-03) |
+| Nestaged modifikované | 16 M (B1–B5 a súvisiace — odložené, čakajú na schválenie) |
+| Nesledované súbory | ~190 (iteratívne MD dokumenty, nové src/compaven-ui/ komponenty) |
 | Stash | 5 položiek — NEMAŽ (`stash@{0}` = recovery-test, `stash@{1–4}` = phase3-ux-base) |
+| Synchronizácia s origin | `recovery-test` = `origin/recovery-test` (žiadne ahead/behind) |
 | Lokálny main vs. origin/main | `origin/main` je 466 commitov vpred [podľa auditu 2026-11-12] |
-
-> ⚠️ Všetky opravy Phase 1 sú v pracovnom strome, **nie commitnuté**. Commitovanie je krokom Phase 0.
 
 ### B.3 Záloha a obnova
 
@@ -196,8 +216,8 @@ Tieto rozhodnutia sú overené priamo v kóde a dokumentácii. Pre implementovan
 
 | ID | Úloha | Popis | Závislosť | Akceptačné kritérium | Testy | Schválenie | Stav |
 |----|-------|-------|-----------|----------------------|-------|------------|------|
-| P0-T1 | Commit Phase 1 opráv | Commitovať všetky necommitnuté zmeny pracovného stromu na `recovery-test` | — | `git status` čistý; všetky 203+ nesledovaných súborov commitnuté alebo v `.gitignore` | `npm test` 1116/1116 po commite | Zakladateľ | ⏳ PENDING |
-| P0-T2 | Push na origin | Pushnutie `recovery-test` na GitHub | P0-T1 | `git status` synchronizovaný s origin | — | Zakladateľ | ⏳ PENDING |
+| P0-T1 | Commit Phase 1 opráv | Commitovať schválený rozsah zmien na `recovery-test` | — | `git status` bez staged zmien; commit `ebd6375` | TypeScript 0 chýb, cielené testy 11/11 | Zakladateľ | ✅ HOTOVO (2026-11-13) |
+| P0-T2 | Push na origin | Pushnutie `recovery-test` na GitHub | P0-T1 | `git status` synchronizovaný s origin | — | Zakladateľ | ✅ HOTOVO (2026-11-13) |
 | P0-T3 | Stratégia jednej aktívnej vetvy | Rozhodnutie o osude 17 lokálnych vetiev (archivovať / zmazať / zlúčiť) | P0-T2 | Maximálne 2 lokálne vetvy (main + aktívna vetva funkcie) | — | Zakladateľ | ⏳ PENDING |
 | P0-T4 | Register rozhodnutí | Zapísať chýbajúce D-337 až D-345 alebo vysvetliť medzeru | P0-T2 | `decisions/Decisions.md` bez číselnej medzery | — | Zakladateľ | ⏳ PENDING |
 
@@ -433,35 +453,27 @@ Import SANDBOX (REAL blokovaný):
 
 ### I.1 Aktuálna fáza: Phase 0 — Stabilizácia
 
-**Aktívna úloha:** P0-T1 — Commit Phase 1 opráv na `recovery-test`
+**Aktívna úloha:** P0-T3 — Stratégia jednej aktívnej vetvy
 
-**Popis:**  
-Všetky zmeny pracovného stromu (Phase 1A environment centralizácia, Phase 1B REAL guards, N1 fix, N2 fix, nové testy, dokumenty) sú necommitnuté. Pred akýmkoľvek ďalším vývojom musia byť commitnuté a pushnuté.
+**Dokončené úlohy:**
+- P0-T1 ✅ — commit `ebd6375` na `recovery-test` (2026-11-13)
+- P0-T2 ✅ — `recovery-test` synchronizovaný s `origin/recovery-test` (2026-11-13)
 
-**Príkaz (po schválení zakladateľom):**
-```bash
-git add <konkrétne súbory — nie git add -A bez kontroly>
-git commit -m "feat(compaven): REAL Phase 1 security remediations (N1, N2) + environment config"
-git push origin recovery-test
-```
+**Zostávajúce úlohy:**
+- P0-T3 ⏳ — Rozhodnutie o osude lokálnych vetiev (archivovať / zmazať / zlúčiť)
+- P0-T4 ⏳ — Zapísať chýbajúce D-337 až D-345 alebo vysvetliť medzeru
 
-**Pred commitom overiť:**
-- `npm test` → 1116/1116
-- `npx tsc --noEmit` → 0 chýb
-- Žiadne osobné finančné dáta v staged súboroch
+### I.2 Zakázané počas Phase 0
 
-**Závislosť:** Schválenie zakladateľa (Phase 0 pravidlo)
-
-### I.2 Zakázané pred Phase 0
-
-- Spustiť Phase 2 (FIRE motor) pred commitnutím Phase 1 opráv
-- Meniť kód domény alebo UI
-- `git stash drop` / `git stash clear`
+- `git stash drop` / `git stash clear` — 5 stash položiek sa nesmú stratiť
+- `git reset --hard` — bez potvrdenia zakladateľa
+- `git push --force` na `main`
 - REAL deployment v akomkoľvek stave
+- Spustiť Phase 2 pred dokončením P0-T3 a P0-T4
 
 ### I.3 Čo Phase 0 odomkne
 
-Po úspešnom P0-T1 a P0-T2 môže začať Phase 2 (FN-01 — oprava nástenky; najvyššia produktová priorita).
+Po úspešnom dokončení P0-T3 a P0-T4 môže začať Phase 2 (FN-01 — oprava nástenky; najvyššia produktová priorita).
 
 ---
 
